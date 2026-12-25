@@ -135,7 +135,7 @@ class FarmMore extends ConsumerWidget {
       if (serverGets(m.listPath) && (m.roles == null || m.roles!.contains(p.role)) && (m.plan == null || p.has(m.plan!))) add(m.title, () => ModuleListPage(m));
     }
     for (final e in farmExtraEntries) {
-      if (serverGets(e.route) && (e.roles == null || e.roles!.contains(p.role)) && (e.plan == null || p.has(e.plan!))) add(e.title, e.builder);
+      if (serverCan(e.method, e.route) && (e.roles == null || e.roles!.contains(p.role)) && (e.plan == null || p.has(e.plan!))) add(e.title, e.builder);
     }
     add('Sites', () => const SitesPage());
     add('Mon compte', () => Scaffold(appBar: AppBar(title: Text(webTitle('Mon compte'))), body: const ProfilePage()));

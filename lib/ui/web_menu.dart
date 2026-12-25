@@ -5,6 +5,7 @@ const webMenu = <String, (String, String, String, int)>{
   'Poules pondeuses': ('Principal', '🐓', 'Poules pondeuses', 40),
   'Troupeau bovin': ('Principal', '🐄', 'Bovins', 50),
   'Bovins — tableau de bord': ('Principal', '📈', 'Bovins — tableau de bord', 51),
+  'Pesée du troupeau': ('Principal', '⚖️', 'Pesée du troupeau', 53),
   'Traite (lait)': ('Principal', '🥛', 'Traite (lait)', 52),
   'Embouche bovine': ('Principal', '🥩', 'Embouche bovine', 60),
   'Couvoir et incubation': ('Principal', '🥚', 'Couvoir & Incubation', 70),

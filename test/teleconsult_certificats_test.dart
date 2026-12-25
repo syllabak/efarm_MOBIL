@@ -1,6 +1,8 @@
 import 'package:efarm360/core/session.dart';
 import 'package:efarm360/features/farm/sante_pages.dart';
+import 'package:efarm360/features/modules/cattle_weighing.dart';
 import 'package:efarm360/features/modules/module_pages.dart';
+import 'package:efarm360/features/modules/spec.dart';
 import 'package:efarm360/features/vet/certificats.dart';
 import 'package:efarm360/features/vet/teleconsultation.dart';
 import 'package:flutter/material.dart';
@@ -160,6 +162,89 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Indiquez l\'effectif examiné.'), findsOneWidget);
       expect(find.text('Émettre malgré l\'avertissement'), findsNothing);
+    });
+
+    testWidgets('pesée du troupeau : seuls les poids saisis partent, virgule acceptée, champs vidés ensuite', (t) async {
+      final corps = <Object?>[];
+      await _open(t, const CattleWeighingPage(), {
+        'GET /cattle': (_) => ok([
+              {'id': 1, 'numero': 'B-001', 'nom': 'Fatou', 'poids': 310.5},
+              {'id': 2, 'numero': 'B-002', 'nom': null, 'poids': null},
+              {'id': 3, 'numero': 'B-003', 'nom': 'Awa', 'poids': 280},
+            ], meta: {'page': 1, 'per_page': 100, 'total': 3, 'pages': 1}),
+        'POST /cattle/weighing': (o) {
+          corps.add(o.data);
+          return ok({'message': '2 pesées enregistrées'});
+        },
+      });
+      expect(find.text('B-001 · Fatou'), findsOneWidget);
+      expect(find.text('Aucun poids enregistré'), findsOneWidget);
+      await t.enterText(find.byType(TextField).at(0), '312,5');
+      await t.enterText(find.byType(TextField).at(2), '285');
+      await t.pump();
+      expect(find.text('2 animaux pesés'), findsOneWidget);
+      await t.tap(find.byIcon(Icons.save));
+      await t.pumpAndSettle();
+      expect(corps.length, 1);
+      final body = corps.first as Map;
+      expect(body['poids'], {'1': 312.5, '3': 285});
+      expect(body['jour'], matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
+      expect(find.text('0 animal pesé'), findsOneWidget);
+    });
+
+    testWidgets('pesée du troupeau : rien à envoyer sans poids saisi', (t) async {
+      var posted = 0;
+      await _open(t, const CattleWeighingPage(), {
+        'GET /cattle': (_) => ok([{'id': 1, 'numero': 'B-001', 'nom': null, 'poids': null}], meta: {'page': 1, 'per_page': 100, 'total': 1, 'pages': 1}),
+        'POST /cattle/weighing': (_) {
+          posted++;
+          return ok({});
+        },
+      });
+      await t.tap(find.byIcon(Icons.save));
+      await t.pumpAndSettle();
+      expect(posted, 0);
+    });
+
+    testWidgets('champ date et heure : valeur reprise du serveur, renvoyée au format « AAAA-MM-JJ HH:MM »', (t) async {
+      Map<String, dynamic>? envoye;
+      await _open(
+        t,
+        DynamicFormPage(
+          title: 'Planifier',
+          fields: const [FieldSpec('date_prevue', 'Date et heure', type: FieldType.datetime, required: true)],
+          initialValues: const {'date_prevue': '2026-12-30 09:05:00'},
+          submit: (body) async {
+            envoye = body;
+            return null;
+          },
+        ),
+        {},
+      );
+      expect(find.textContaining('09:05'), findsOneWidget);
+      await t.tap(find.byType(FilledButton).first);
+      await t.pumpAndSettle();
+      expect(envoye, isNotNull);
+      expect(envoye!['date_prevue'], '2026-12-30 09:05');
+    });
+
+    test('formatDateTimeField : zéros de gauche', () {
+      expect(formatDateTimeField(DateTime(2026, 1, 2, 3, 4)), '2026-01-02 03:04');
+    });
+
+    testWidgets('modification d\'un certificat : le client s\'affiche par son nom, pas par « #id »', (t) async {
+      await _open(
+        t,
+        DynamicFormPage(
+          title: 'Modifier',
+          fields: const [FieldSpec('client_id', 'Client', type: FieldType.pick, required: true, optionsPath: '/vet/clients', optionLabel: 'nom')],
+          initialValues: const {'client_id': 12, 'client': {'id': 12, 'nom': 'Ferme Ndiaye'}},
+          submit: (body) async => null,
+        ),
+        {'GET /vet/clients': (_) => ok([{'id': 12, 'nom': 'Ferme Ndiaye'}], meta: {'page': 1, 'per_page': 100, 'total': 1, 'pages': 1})},
+      );
+      expect(find.text('Ferme Ndiaye'), findsWidgets);
+      expect(find.text('#12'), findsNothing);
     });
   });
 }

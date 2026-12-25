@@ -312,12 +312,13 @@ class _DynamicFormPageState extends ConsumerState<DynamicFormPage> {
     super.initState();
     for (final f in widget.fields) {
       final init = widget.initialValues[f.key] ?? f.initial;
-      if (const {FieldType.select, FieldType.pick, FieldType.multi, FieldType.bool, FieldType.date}.contains(f.type)) {
+      if (const {FieldType.select, FieldType.pick, FieldType.multi, FieldType.bool, FieldType.date, FieldType.datetime}.contains(f.type)) {
         _values[f.key] = init;
         if (f.type == FieldType.date) _values[f.key] = init == 'today' ? DateTime.now() : (init == null ? null : DateTime.tryParse('$init'));
+        if (f.type == FieldType.datetime) _values[f.key] = init == null ? null : DateTime.tryParse('$init');
         if (f.type == FieldType.bool) _values[f.key] = init == true || '$init' == '1';
         if (f.type == FieldType.multi) _values[f.key] = <String>{};
-        if (f.type == FieldType.pick) _values[f.key] = init == null ? null : {'id': init, 'label': widget.initialValues['${f.key}_label'] ?? '#$init'};
+        if (f.type == FieldType.pick) _values[f.key] = init == null ? null : {'id': init, 'label': _pickLabel(f, init)};
       } else if (f.type == FieldType.lines) {
         _lines[f.key] = [];
         final given = widget.initialValues[f.key];
@@ -381,6 +382,16 @@ class _DynamicFormPageState extends ConsumerState<DynamicFormPage> {
     if (mounted) setState(() => _loading = false);
   }
 
+  /// Libellé d'un choix déjà fait : `<clé>_label`, ou l'objet lié renvoyé par le détail (`client_id` → `client: {nom}` ou `client: 'Nom'`), sinon « #id ».
+  String _pickLabel(FieldSpec f, Object init) {
+    final direct = widget.initialValues['${f.key}_label'];
+    if (direct != null && '$direct'.isNotEmpty) return '$direct';
+    final lie = widget.initialValues[f.key.replaceFirst(RegExp(r'_id$'), '')];
+    if (lie is Map && lie[f.optionLabel] != null) return '${lie[f.optionLabel]}';
+    if (lie is String && lie.isNotEmpty) return lie;
+    return '#$init';
+  }
+
   Map<String, String> _choices(FieldSpec f) => f.options ?? {for (final r in _remote[f.key] ?? const []) '${r[f.optionValue]}': '${r[f.optionLabel]}'};
 
   Future<void> _save() async {
@@ -419,6 +430,9 @@ class _DynamicFormPageState extends ConsumerState<DynamicFormPage> {
         case FieldType.date:
           final d = _values[f.key];
           if (d is DateTime) body[f.key] = isoDate(d);
+        case FieldType.datetime:
+          final d = _values[f.key];
+          if (d is DateTime) body[f.key] = formatDateTimeField(d);
         case FieldType.number:
           final n = num.tryParse(_ctl[f.key]!.text.trim().replaceAll(',', '.'));
           if (n != null) body[f.key] = n;
@@ -584,6 +598,27 @@ class _DynamicFormPageState extends ConsumerState<DynamicFormPage> {
             ),
           ),
         );
+      case FieldType.datetime:
+        return FormField<DateTime>(
+          initialValue: _values[f.key] as DateTime?,
+          validator: f.required ? (v) => _values[f.key] == null ? 'Requis' : null : null,
+          builder: (st) => InkWell(
+            onTap: () async {
+              final actuel = (_values[f.key] as DateTime?) ?? DateTime.now();
+              final d = await showDatePicker(context: context, initialDate: actuel, firstDate: DateTime(2000), lastDate: DateTime(2100));
+              if (d == null || !mounted) return;
+              final h = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(actuel));
+              if (h == null) return;
+              final choisi = DateTime(d.year, d.month, d.day, h.hour, h.minute);
+              _values[f.key] = choisi;
+              st.didChange(choisi);
+            },
+            child: InputDecorator(
+              decoration: InputDecoration(labelText: tr('${f.label}$req'), errorText: st.errorText, suffixIcon: const Icon(Icons.event_available)),
+              child: Text(_values[f.key] == null ? 'Choisir…' : '${fmtDate(isoDate(_values[f.key] as DateTime))} à ${formatTimeOfDay(_values[f.key] as DateTime)}'),
+            ),
+          ),
+        );
       default:
         final num = f.type == FieldType.number || f.type == FieldType.integer;
         return TextFormField(
@@ -670,3 +705,9 @@ class _PickSheetState extends State<_PickSheet> {
         ),
       );
 }
+
+/// « HH:MM » d'une date (heure locale), avec zéros.
+String formatTimeOfDay(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+/// « AAAA-MM-JJ HH:MM » : format de date et heure attendu par l'API (créneaux de téléconsultation).
+String formatDateTimeField(DateTime d) => '${isoDate(d)} ${formatTimeOfDay(d)}';

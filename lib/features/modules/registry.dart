@@ -13,6 +13,7 @@ import 'registry_elevage.dart';
 import 'registry_gestion.dart';
 import '../farm/finance_extra.dart';
 import '../farm/thresholds_page.dart';
+import 'cattle_weighing.dart';
 import 'compare_page.dart';
 import 'spec.dart';
 
@@ -27,8 +28,11 @@ final Map<String, List<ModuleSpec>> farmModuleGroups = {
 
 /// Écrans sur mesure du menu « Plus » (au-delà des listes / détails génériques).
 class ExtraEntry {
-  const ExtraEntry(this.group, this.title, this.icon, this.builder, {this.roles, this.plan, this.route = ''});
+  const ExtraEntry(this.group, this.title, this.icon, this.builder, {this.roles, this.plan, this.route = '', this.method = 'GET'});
   final String group, title;
+
+  /// Méthode de [route] (GET par défaut ; POST pour un écran qui n'a qu'une route d'écriture, comme la pesée).
+  final String method;
 
   /// Route GET qui doit exister sur le serveur pour afficher l'entrée (voir `core/server_support.dart`).
   final String route;
@@ -55,5 +59,6 @@ final List<ExtraEntry> farmExtraEntries = [
   ExtraEntry('Élevage', 'Comparer les bandes', Icons.compare_arrows, () => const CompareBandsPage(), plan: 'bande_intelligence', route: '/lots/compare'),
   ExtraEntry('Élevage', 'Poules pondeuses', Icons.egg_alt_outlined, () => const LayingPage(), plan: 'ponte', route: '/laying'),
   ExtraEntry('Élevage', 'Ambiance (capteurs)', Icons.thermostat, () => const IotPage(), plan: 'iot', route: '/iot/sensors'),
+  ExtraEntry('Élevage', 'Pesée du troupeau', Icons.monitor_weight_outlined, () => const CattleWeighingPage(), roles: {'admin', 'siege', 'responsable'}, plan: 'bovins', route: '/cattle/weighing', method: 'POST'),
   ExtraEntry('Élevage', 'Traite (lait)', Icons.local_drink_outlined, () => const CattleMilkPage(), plan: 'bovins', route: '/cattle/milk'),
 ];

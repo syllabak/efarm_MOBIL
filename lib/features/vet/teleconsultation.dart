@@ -150,7 +150,7 @@ final farmTeleconsultModule = ModuleSpec(
     FieldSpec('espece', 'Espèce concernée'),
     FieldSpec('urgence', 'Urgence', type: FieldType.select, initial: 'normale', options: _urgences),
     FieldSpec('details', 'Détails', type: FieldType.multiline),
-    FieldSpec('date_souhaitee', 'Date et heure souhaitées', hint: 'AAAA-MM-JJ HH:MM'),
+    FieldSpec('date_souhaitee', 'Date et heure souhaitées', type: FieldType.datetime),
   ], roles: {'admin', 'siege', 'responsable'}, successMessage: 'Demande envoyée.'),
   emptyText: 'Aucune téléconsultation.',
 );
@@ -189,7 +189,7 @@ final vetTeleconsultModule = ModuleSpec(
         prefill: true,
         visible: (r) => r['statut'] == 'demandee' || r['statut'] == 'planifiee',
         fields: const [
-          FieldSpec('date_prevue', 'Date et heure', required: true, hint: 'AAAA-MM-JJ HH:MM'),
+          FieldSpec('date_prevue', 'Date et heure', type: FieldType.datetime, required: true),
           FieldSpec('duree_min', 'Durée', type: FieldType.integer, initial: 20, suffix: 'min', min: 5),
           FieldSpec('tarif_xof', 'Tarif', type: FieldType.number, suffix: 'F', min: 0, hint: 'Laisser vide si gratuit'),
           FieldSpec('message', 'Message à la ferme', type: FieldType.multiline),
@@ -224,7 +224,7 @@ final vetTeleconsultModule = ModuleSpec(
   create: const CreateSpec('Programmer une téléconsultation', '/vet/teleconsultations', [
     FieldSpec('societe_id', 'Ferme', type: FieldType.select, required: true, optionsPath: '/vet/farms', optionValue: 'societe_id', optionLabel: 'societe_nom'),
     FieldSpec('motif', 'Motif', required: true),
-    FieldSpec('date_prevue', 'Date et heure', required: true, hint: 'AAAA-MM-JJ HH:MM'),
+    FieldSpec('date_prevue', 'Date et heure', type: FieldType.datetime, required: true),
     FieldSpec('duree_min', 'Durée', type: FieldType.integer, initial: 20, suffix: 'min', min: 5),
     FieldSpec('tarif_xof', 'Tarif', type: FieldType.number, suffix: 'F', min: 0, hint: 'Laisser vide si gratuit'),
     FieldSpec('details', 'Détails', type: FieldType.multiline),

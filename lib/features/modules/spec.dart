@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum FieldType { text, multiline, number, integer, date, select, multi, bool, phone, email, password, lines, pick }
+enum FieldType { text, multiline, number, integer, date, datetime, select, multi, bool, phone, email, password, lines, pick }
 
 /// Un champ de formulaire. `optionsPath` charge les choix depuis l'API (liste d'objets `{id, nom}` par défaut).
 class FieldSpec {

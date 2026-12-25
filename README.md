@@ -38,7 +38,7 @@ Jetons dans le stockage sécurisé, rafraîchissement automatique avec rotation.
 | **Ferme — lots** | liste, performance, création, modification, clôture, suppression, tableau de bande, prévisions d'aliment et de mortalité |
 | **Ferme — commerce** | ventes (création, encaissement, annulation), clients, finance, dépenses, investissements, écritures comptables |
 | **Ferme — gestion** | employés, paie (génération, ajustement, validation, paiement), fournisseurs |
-| **Ferme — élevages** | bovins (troupeau, fiche, événements, sorties, traite, pesées, tableau de bord), embouche, couvoir et incubation, poules pondeuses, capteurs d'ambiance |
+| **Ferme — élevages** | bovins (troupeau, fiche, événements, sorties, traite, pesées, **pesée groupée du troupeau**, tableau de bord), embouche, couvoir et incubation, poules pondeuses, capteurs d'ambiance |
 | **Ferme — communication** | messagerie d'équipe, aide et support (assistant + agent), formation (cours vidéo), parrainage, profil et mot de passe |
 | **Ferme ↔ vétérinaire** | mes vétérinaires, documents reçus (ordonnances, rapports, instructions) à marquer appliqués, messagerie, **téléconsultations** (demande, annulation, visio), **carnet de santé** partagé (actes, délais d'attente, synthèse) |
 | **Vétérinaire — clinique (hors ligne)** | clients, patients, consultations, soins et vaccins avec rappels, rendez-vous, copie locale SQLite et file de saisies sans doublon |

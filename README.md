@@ -40,10 +40,11 @@ Jetons dans le stockage sécurisé, rafraîchissement automatique avec rotation.
 | **Ferme — gestion** | employés, paie (génération, ajustement, validation, paiement), fournisseurs |
 | **Ferme — élevages** | bovins (troupeau, fiche, événements, sorties, traite, pesées, tableau de bord), embouche, couvoir et incubation, poules pondeuses, capteurs d'ambiance |
 | **Ferme — communication** | messagerie d'équipe, aide et support (assistant + agent), formation (cours vidéo), parrainage, profil et mot de passe |
-| **Ferme ↔ vétérinaire** | mes vétérinaires, documents reçus (ordonnances, rapports, instructions) à marquer appliqués, messagerie |
+| **Ferme ↔ vétérinaire** | mes vétérinaires, documents reçus (ordonnances, rapports, instructions) à marquer appliqués, messagerie, **téléconsultations** (demande, annulation, visio), **carnet de santé** partagé (actes, délais d'attente, synthèse) |
 | **Vétérinaire — clinique (hors ligne)** | clients, patients, consultations, soins et vaccins avec rappels, rendez-vous, copie locale SQLite et file de saisies sans doublon |
 | **Vétérinaire — cabinet (en ligne)** | devis, factures (création, émission, annulation, encaissement), ordonnances, vente au comptoir, catalogue, pharmacie (stock, lots, péremptions), fournisseurs, commandes avec réception, comptabilité, profil du cabinet |
-| **Vétérinaire — fermes suivies** | invitations, synthèse sanitaire, dossier de lot, émission de documents à la ferme, actes sur les bovins, messagerie |
+| **Vétérinaire — fermes suivies** | invitations, synthèse sanitaire, dossier de lot, émission de documents à la ferme, actes sur les bovins, messagerie, **téléconsultations** (programmer, planifier, refuser, terminer, marquer payée, visio), **santé des fermes suivies** |
+| **Vétérinaire — certificats de santé** | brouillon, modification, émission avec avertissement de délai d'attente (confirmation explicite), annulation, facturation, suppression du brouillon |
 
 ## Ce qui n'existe pas dans l'application
 

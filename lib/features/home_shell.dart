@@ -20,6 +20,9 @@ import 'profile/profile_page.dart';
 import 'vet/vet_docs_pages.dart';
 import 'comm/account_pages.dart';
 import 'vet/relation_pages.dart';
+import 'vet/teleconsultation.dart';
+import 'vet/certificats.dart';
+import 'farm/sante_pages.dart';
 import 'vet/vet_manage.dart';
 import 'vet/vet_pages.dart';
 import 'vet/vet_repo.dart';
@@ -175,6 +178,9 @@ class _VetShellState extends ConsumerState<_VetShell> {
           if (full && p.can('ordonnances')) ('💊', 'Ordonnances', Icons.description_outlined, () => const OrdonnancesPage()),
           if (full && p.can('profil')) ('🏥', 'Mon cabinet', Icons.business_outlined, () => const CabinetProfilePage()),
           if (full && p.can('fermes')) ('🏭', 'Mes fermes', Icons.agriculture, () => const VetFarmsPage()),
+          if (full && p.can('fermes') && serverGets('/vet/teleconsultations')) ('📹', 'Téléconsultations', Icons.video_call_outlined, () => ModuleListPage(vetTeleconsultModule)),
+          if (full && p.can('fermes') && serverGets('/vet/sante')) ('🩺', 'Santé des fermes', Icons.health_and_safety_outlined, () => const VetSantePage()),
+          if (full && p.can('ordonnances') && serverGets('/vet/certificats')) ('✅', 'Certificats de santé', Icons.verified_outlined, () => ModuleListPage(vetCertificatsModule)),
           if (full && p.can('fermes')) ('💬', 'Messages des fermes', Icons.forum_outlined, () => RelationConversationsPage(listPath: '/vet/messages', threadBase: '/vet/messages', mySens: 'veto', title: 'Messages des fermes', name: (r) => '${r['nom']}')),
           if (full && p.can('stock')) ('🧪', 'Pharmacie', Icons.medication_outlined, () => const PharmacyPage()),
           if (full && p.can('stock') && serverCan('POST', '/vet/inventory')) ('📋', 'Inventaire', Icons.fact_check_outlined, () => const InventoryPage()),
